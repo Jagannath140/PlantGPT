@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>PlantGPT</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .container {
+            background: white;
+            width: 600px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            margin-top: 25px;
+        }
+
+        input[type="text"] {
+            width: 70%;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        #answerBox {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            min-height: 80px;
+            line-height: 1.5;
+        }
+
+        #loading {
+            color: gray;
+            margin-top: 10px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>PlantGPT</h1>
+
+        <h2>Upload PDF</h2>
+
+        <input type="file" id="pdfFile">
+        <button onclick="uploadPDF()">Upload</button>
+
+        <h2>Ask Question</h2>
+
+        <input type="text" id="question" placeholder="Ask something about the PDF">
+        <button onclick="askQuestion()">Ask</button>
+
+        <p id="loading"></p>
+
+        <h2>Answer</h2>
+
+        <div id="answerBox"></div>
+
+    </div>
+
+    <script>
+
+        async function uploadPDF() {
+
+            const fileInput = document.getElementById("pdfFile")
+
+            const formData = new FormData()
+
+            formData.append("file", fileInput.files[0])
+
+            const response = await fetch(
+                "http://127.0.0.1:8000/upload-pdf",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            )
+
+            const data = await response.json()
+
+            alert(data.message)
+        }
+
+
+        async function askQuestion() {
+
+            document.getElementById("loading").innerText = "Generating answer..."
+
+            document.getElementById("answerBox").innerText = ""
+
+            const question = document.getElementById("question").value
+
+            const response = await fetch(
+                `http://127.0.0.1:8000/ask?question=${question}`
+            )
+
+            const data = await response.json()
+
+            document.getElementById("loading").innerText = ""
+
+            document.getElementById("answerBox").innerText = data.answer
+        }
+
+    </script>
+
+</body>
+
+</html>
